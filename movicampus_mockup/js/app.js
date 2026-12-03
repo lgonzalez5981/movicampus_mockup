@@ -1,11 +1,17 @@
-// Lógica del Panel principal: próximas salidas (HU-02) y filtro por transporte (HU-03).
-// Los datos vienen de data/datos.js.
+// Lógica del Panel principal: búsqueda (HU-01), próximas salidas (HU-02),
+// filtro por transporte (HU-03) y rutas favoritas (HU-06). Los datos vienen de data/datos.js
+// y los favoritos persisten en localStorage del navegador.
 (() => {
   const { rutas, origenes, destino, actualizado } = window.DATOS;
   const $ = id => document.getElementById(id);
-  const list = $('route-list'), emptyMsg = $('empty-msg');
+  const list = $('route-list'), emptyMsg = $('empty-msg'), msg = $('search-msg');
+  const KEY = 'movicampus.favoritas';
   const state = { filtro: 'todos', origen: '', destino: '', soloFavoritas: false };
-  const favs = new Set();
+
+  // ---- Persistencia de favoritos (con tolerancia a navegadores sin almacenamiento)
+  const cargarFavs = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch { return new Set(); } };
+  let favs = cargarFavs();
+  const guardarFavs = () => { try { localStorage.setItem(KEY, JSON.stringify([...favs])); } catch {} };
 
   // ---- Utilidades
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
@@ -30,6 +36,7 @@
     li.innerHTML = `
       <div class="route__head">
         <div class="route__info"><strong></strong><span class="route__meta"></span></div>
+        <button class="save-btn" type="button" aria-pressed="${fav}">${fav ? 'Guardada ✓' : 'Guardar ruta'}</button>
       </div>
       <p class="route__times"><span class="route__label">${p.etiqueta}</span>${p.horas.map(h => `<span class="time">${h}</span>`).join('')}</p>
       <p class="route__stops"></p>`;
@@ -47,7 +54,10 @@
     emptyMsg.hidden = vis.length > 0;
     emptyMsg.textContent = state.soloFavoritas ? 'Aún no has guardado rutas.' :
       (state.origen ? `No hay rutas desde “${state.origen}”. Prueba con otro origen o barrio.` : 'No hay rutas para este filtro.');
+    $('saved-count').textContent = favs.size;
     $('count-msg').textContent = `${vis.length} ${vis.length === 1 ? 'ruta' : 'rutas'} · Horarios actualizados el ${actualizado}`;
+    $('fav-toggle').setAttribute('aria-pressed', state.soloFavoritas);
+    $('fav-toggle').textContent = state.soloFavoritas ? 'Ver todas las rutas' : 'Ver mis rutas guardadas';
   }
 
   // ---- Eventos
@@ -57,6 +67,32 @@
     $('filters').querySelectorAll('.chip').forEach(c => { c.classList.toggle('is-active', c === b); c.setAttribute('aria-pressed', c === b); });
     pintar();
   });
+
+  $('search').addEventListener('submit', e => {
+    e.preventDefault();
+    const o = $('origen').value.trim(), d = $('destino').value.trim();
+    msg.hidden = false;
+    if (!o) { msg.textContent = 'El origen es obligatorio.'; return; }          // HU-01, criterio 3
+    state.origen = o; state.destino = d; state.soloFavoritas = false;
+    msg.textContent = `Rutas desde ${o} hacia ${d || destino}.`;
+    pintar();
+  });
+  $('search').addEventListener('reset', () => { state.origen = ''; state.destino = ''; msg.hidden = true; setTimeout(pintar); });
+  $('clear-search').addEventListener('click', () => { $('origen').value = ''; $('destino').value = ''; state.origen = ''; state.destino = ''; msg.hidden = true; pintar(); });
+
+  // HU-06: guardar / quitar favorita
+  list.addEventListener('click', e => {
+    const b = e.target.closest('.save-btn'); if (!b) return;
+    const id = Number(b.closest('.card').dataset.id);
+    favs.has(id) ? favs.delete(id) : favs.add(id);
+    guardarFavs();
+    pintar();
+  });
+  $('fav-toggle').addEventListener('click', () => { state.soloFavoritas = !state.soloFavoritas; pintar(); });
+
+  // Sugerencias de origen/destino (autocompletado del navegador)
+  $('lista-origenes').replaceChildren(...origenes.map(o => Object.assign(document.createElement('option'), { value: o })));
+  $('lista-destinos').replaceChildren(Object.assign(document.createElement('option'), { value: destino }));
 
   pintar();
   setInterval(pintar, 60000); // refresca las próximas salidas cada minuto

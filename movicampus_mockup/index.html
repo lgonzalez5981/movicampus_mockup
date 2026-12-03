@@ -93,9 +93,11 @@
 
       <form class="search-card" id="search" aria-label="Buscar rutas">
         <h2 class="search-card__title">¿A dónde vas hoy?</h2>
-        <input class="input" type="text" id="origen" placeholder="Origen" aria-label="Origen">
-        <input class="input" type="text" id="destino" placeholder="Destino" aria-label="Destino">
+        <input class="input" type="text" id="origen" placeholder="Origen" aria-label="Origen" list="lista-origenes" autocomplete="off">
+        <input class="input" type="text" id="destino" placeholder="Destino" aria-label="Destino" list="lista-destinos" autocomplete="off">
+        <datalist id="lista-origenes"></datalist><datalist id="lista-destinos"></datalist>
         <button class="btn btn--teal" type="submit">Buscar rutas</button>
+        <button class="link-btn link-btn--light" type="button" id="clear-search">Limpiar búsqueda</button>
         <p class="search-card__msg" id="search-msg" role="status" hidden></p>
       </form>
 
@@ -111,6 +113,7 @@
         <ul class="cards" id="route-list" aria-live="polite"></ul>
         <p class="hint" id="empty-msg" hidden></p>
         <p class="hint" id="count-msg" role="status"></p>
+        <p class="hint">Rutas guardadas: <strong id="saved-count">0</strong> · <button class="link-btn" type="button" id="fav-toggle" aria-pressed="false">Ver mis rutas guardadas</button></p>
       </div>
       <a class="link link--lg" href="#gestion">Administrar</a>
     </div>

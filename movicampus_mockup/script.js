@@ -27,15 +27,6 @@ document.querySelectorAll('[data-go]').forEach(el => {
   else el.addEventListener('click', go);
 });
 
-// Buscador de rutas (simulado)
-document.getElementById('search').addEventListener('submit', e => {
-  e.preventDefault();
-  const o = document.getElementById('origen').value.trim(), d = document.getElementById('destino').value.trim();
-  const m = document.getElementById('search-msg');
-  m.hidden = false;
-  m.textContent = (o && d) ? `Mostrando rutas de ${o} a ${d} (datos de ejemplo).` : 'Escribe origen y destino para buscar.';
-});
-
 // Chips de periodo (solo cambia el estado visual)
 document.getElementById('period').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
