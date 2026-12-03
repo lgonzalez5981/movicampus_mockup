@@ -7,6 +7,12 @@ const bottombar = document.getElementById('bottombar');
 function show() {
   let id = location.hash.replace('#','');
   if (!screens.includes(id)) id = 'login';
+  const ses = Auth.sesion();
+  if (!ses && inner.includes(id)) { location.hash = 'login'; return; }                    // rutas internas exigen sesión
+  if (ses && !inner.includes(id)) { location.hash = 'panel'; return; }                    // con sesión no se vuelve al login
+  if (ses && !Auth.esAdmin() && (id === 'gestion' || id === 'reportes')) { location.hash = 'panel'; return; } // HU-08: solo admin
+  document.querySelectorAll('[data-admin]').forEach(a => a.hidden = !Auth.esAdmin());
+  if (ses) document.getElementById('t-panel').textContent = 'Hola, ' + ses.nombre.split(' ')[0] + ' 👋';
   screens.forEach(s => document.getElementById('s-' + s).classList.toggle('is-active', s === id));
   const isInner = inner.includes(id);
   const narrow = matchMedia('(max-width:1023px)').matches;   // móvil y tablet: barra inferior; PC: barra superior
@@ -41,3 +47,4 @@ document.querySelectorAll('[data-dialog]').forEach(b => b.addEventListener('clic
   document.getElementById('dlg-field').setAttribute('aria-label', b.dataset.field);
   dlg.showModal();
 }));
+

@@ -28,8 +28,9 @@
     <a class="topbar__brand" href="#panel">MoviCampus</a>
     <nav class="topbar__nav" aria-label="Navegación principal">
       <a href="#panel" data-nav="panel">Panel</a>
-      <a href="#gestion" data-nav="gestion">Administrar</a>
-      <a href="#reportes" data-nav="reportes">Reportes</a>
+      <a href="#gestion" data-nav="gestion" data-admin>Administrar</a>
+      <a href="#reportes" data-nav="reportes" data-admin>Reportes</a>
+      <a href="#login" data-perfil>Salir</a>
     </nav>
   </div>
 </header>
@@ -41,15 +42,15 @@
     <div class="container">
       <div class="brand"><span class="avatar"><svg class="ic ic--white"><use href="#i-bus"/></svg></span><h1 id="t-login" class="brand__name">MoviCampus</h1></div>
       <p class="lead">Inicia sesión con tu cuenta institucional</p>
-      <form class="stack" data-go="panel" novalidate>
-        <input class="input" type="email" placeholder="correo@iberoamericana.edu.co" aria-label="Correo institucional" autocomplete="username">
-        <input class="input" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
+      <form class="stack" id="form-login" novalidate>
+        <input class="input" id="login-correo" type="email" placeholder="correo@iberoamericana.edu.co" aria-label="Correo institucional" autocomplete="username">
+        <input class="input" id="login-pass" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
+        <p class="form-error" id="login-error" role="alert" hidden></p>
         <button class="btn btn--primary" type="submit">Iniciar sesión</button>
         <div class="row row--between">
-          <label class="check"><input type="checkbox"><span>Recordarme</span></label>
+          <label class="check"><input type="checkbox" id="login-recordar"><span>Recordarme</span></label>
           <a class="link" href="#login">¿Olvidaste tu contraseña?</a>
         </div>
-        <button class="btn btn--outline" type="button" data-go="panel">Continuar con cuenta institucional <svg class="ic"><use href="#i-school"/></svg></button>
         <p class="foot">¿No tienes cuenta? <a class="link" href="#registro">Regístrate</a></p>
       </form>
     </div>
@@ -60,26 +61,27 @@
     <div class="container">
       <div class="brand"><span class="avatar"><svg class="ic ic--white"><use href="#i-bus"/></svg></span><h1 id="t-registro" class="brand__name">Crear tu cuenta</h1></div>
       <p class="lead">Regístrate con tu correo institucional</p>
-      <form class="stack" data-go="panel" novalidate>
+      <form class="stack" id="form-registro" novalidate>
         <fieldset class="roles">
           <legend>Soy</legend>
           <div class="chips">
-            <label class="chip"><input type="radio" name="rol" checked><span>Estudiante</span></label>
-            <label class="chip"><input type="radio" name="rol"><span>Docente</span></label>
-            <label class="chip"><input type="radio" name="rol"><span>Admin</span></label>
+            <label class="chip"><input type="radio" name="rol" value="Estudiante" checked><span>Estudiante</span></label>
+            <label class="chip"><input type="radio" name="rol" value="Docente"><span>Docente</span></label>
+            <label class="chip"><input type="radio" name="rol" value="Admin"><span>Admin</span></label>
           </div>
         </fieldset>
-        <input class="input" type="text" placeholder="Nombre completo" aria-label="Nombre completo" autocomplete="name">
-        <input class="input" type="email" placeholder="Correo institucional" aria-label="Correo institucional" autocomplete="email">
+        <input class="input" id="reg-nombre" type="text" placeholder="Nombre completo" aria-label="Nombre completo" autocomplete="name">
+        <input class="input" id="reg-correo" type="email" placeholder="Correo institucional" aria-label="Correo institucional" autocomplete="email">
         <div>
-          <input class="input" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="new-password" aria-describedby="hint-pass">
+          <input class="input" id="reg-pass" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="new-password" aria-describedby="hint-pass">
           <p class="hint" id="hint-pass">Mínimo 8 caracteres, una mayúscula y un número</p>
         </div>
-        <input class="input" type="password" placeholder="Confirmar contraseña" aria-label="Confirmar contraseña" autocomplete="new-password">
+        <input class="input" id="reg-pass2" type="password" placeholder="Confirmar contraseña" aria-label="Confirmar contraseña" autocomplete="new-password">
         <div class="row row--between">
-          <label class="check"><input type="checkbox"><span>Acepto los términos y condiciones</span></label>
+          <label class="check"><input type="checkbox" id="reg-terminos"><span>Acepto los términos y condiciones</span></label>
           <a class="link" href="#registro">Ver Términos</a>
         </div>
+        <p class="form-error" id="reg-error" role="alert" hidden></p>
         <button class="btn btn--primary" type="submit">Crear cuenta</button>
         <p class="foot"><a class="link" href="#login">¿Ya tienes cuenta? Inicia sesión</a></p>
       </form>
@@ -89,7 +91,7 @@
   <!-- 03 · PANEL PRINCIPAL (HU-01, HU-02, HU-03) -->
   <section class="screen" id="s-panel" aria-labelledby="t-panel">
     <div class="container stack stack--lg">
-      <div class="brand"><span class="avatar"><svg class="ic ic--white"><use href="#i-bus"/></svg></span><h1 id="t-panel" class="brand__name brand__name--sm">Hola, Luis 👋</h1></div>
+      <div class="brand"><span class="avatar"><svg class="ic ic--white"><use href="#i-bus"/></svg></span><h1 id="t-panel" class="brand__name brand__name--sm">Hola 👋</h1></div>
 
       <form class="search-card" id="search" aria-label="Buscar rutas">
         <h2 class="search-card__title">¿A dónde vas hoy?</h2>
@@ -115,7 +117,7 @@
         <p class="hint" id="count-msg" role="status"></p>
         <p class="hint">Rutas guardadas: <strong id="saved-count">0</strong> · <button class="link-btn" type="button" id="fav-toggle" aria-pressed="false">Ver mis rutas guardadas</button></p>
       </div>
-      <a class="link link--lg" href="#gestion">Administrar</a>
+      <a class="link link--lg" href="#gestion" data-admin>Administrar</a>
     </div>
   </section>
 
@@ -210,10 +212,21 @@
 <!-- Barra inferior (móvil y tablet pequeña) -->
 <nav class="bottombar" id="bottombar" aria-label="Navegación inferior" hidden>
   <a href="#panel" data-nav="panel"><svg class="ic"><use href="#i-home"/></svg>Inicio</a>
-  <a href="#gestion" data-nav="gestion"><svg class="ic"><use href="#i-route"/></svg>Rutas</a>
-  <a href="#reportes" data-nav="reportes"><svg class="ic"><use href="#i-bell"/></svg>Novedades</a>
-  <a href="#login"><svg class="ic"><use href="#i-user"/></svg>Perfil</a>
+  <a href="#gestion" data-nav="gestion" data-admin><svg class="ic"><use href="#i-route"/></svg>Rutas</a>
+  <a href="#reportes" data-nav="reportes" data-admin><svg class="ic"><use href="#i-bell"/></svg>Novedades</a>
+  <a href="#login" data-perfil><svg class="ic"><use href="#i-user"/></svg>Perfil</a>
 </nav>
+
+<dialog id="dlg-perfil" aria-labelledby="perfil-nombre">
+  <div class="stack">
+    <h2 id="perfil-nombre"></h2>
+    <p id="perfil-datos" class="hint"></p>
+    <div class="row row--end">
+      <form method="dialog"><button class="btn btn--outline btn--sm">Cerrar</button></form>
+      <button class="btn btn--primary btn--sm" type="button" id="btn-salir">Cerrar sesión</button>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="dlg" aria-labelledby="dlg-title">
   <form method="dialog" class="stack">
@@ -227,6 +240,8 @@
 </dialog>
 
 <script src="data/datos.js"></script>
+<script src="data/usuarios.js"></script>
+<script src="js/auth.js"></script>
 <script src="script.js"></script>
 <script src="js/app.js"></script>
 </body>
