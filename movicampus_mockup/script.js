@@ -9,14 +9,15 @@ function show() {
   if (!screens.includes(id)) id = 'login';
   screens.forEach(s => document.getElementById('s-' + s).classList.toggle('is-active', s === id));
   const isInner = inner.includes(id);
-  topbar.hidden = !isInner;
-  bottombar.hidden = !(isInner && matchMedia('(max-width:767px)').matches);
+  const narrow = matchMedia('(max-width:1023px)').matches;   // móvil y tablet: barra inferior; PC: barra superior
+  topbar.hidden = !isInner || narrow;
+  bottombar.hidden = !(isInner && narrow);
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('is-current', a.dataset.nav === id));
   document.title = 'MoviCampus – ' + ({login:'Iniciar sesión',registro:'Crear cuenta',panel:'Panel principal',gestion:'Gestión de rutas',reportes:'Reportes'})[id];
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', show);
-matchMedia('(max-width:767px)').addEventListener('change', show);
+matchMedia('(max-width:1023px)').addEventListener('change', show);
 show();
 
 // Formularios que llevan a otra pantalla
@@ -24,19 +25,6 @@ document.querySelectorAll('[data-go]').forEach(el => {
   const go = () => { location.hash = el.dataset.go; };
   if (el.tagName === 'FORM') el.addEventListener('submit', e => { e.preventDefault(); go(); });
   else el.addEventListener('click', go);
-});
-
-// Filtros por tipo de transporte (HU-03)
-const filters = document.getElementById('filters');
-filters.addEventListener('click', e => {
-  const b = e.target.closest('[data-filter]'); if (!b) return;
-  filters.querySelectorAll('.chip').forEach(c => { c.classList.toggle('is-active', c === b); c.setAttribute('aria-pressed', c === b); });
-  let shown = 0;
-  document.querySelectorAll('#route-list .card').forEach(c => {
-    const ok = b.dataset.filter === 'todos' || c.dataset.type.split(' ').includes(b.dataset.filter);
-    c.hidden = !ok; if (ok) shown++;
-  });
-  document.getElementById('empty-msg').hidden = shown > 0;
 });
 
 // Buscador de rutas (simulado)
