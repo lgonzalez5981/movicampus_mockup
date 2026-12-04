@@ -18,7 +18,7 @@
         <div class="card__top"><strong>${esc(r.nombre)}</strong><span class="muted">${r.minutos} min</span></div>
         <div class="card__bottom">
           <span class="status ${r.activa === false ? 'status--warn' : 'status--ok'}">${r.activa === false ? 'Suspendida' : 'Activa'}</span>
-          <span class="actions"></span>
+          <span class="actions"><button class="icon-btn" type="button" data-act="editar" aria-label="Editar ${esc(r.nombre)}"><svg class="ic ic--navy"><use href="#i-edit"/></svg></button></span>
         </div>`;
       return li;
     }));
@@ -53,10 +53,18 @@
 
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const d = leerForm(), msg = RutasStore.validar(d, null);
+    const d = leerForm(), msg = RutasStore.validar(d, ESTADO_FORM.id);
     if (msg) return error(msg);
-    RutasStore.crear(d);          // queda disponible en el Panel de inmediato (criterio 1)
+    if (ESTADO_FORM.id) RutasStore.actualizar(ESTADO_FORM.id, d);   // editar
+    else RutasStore.crear(d);                                        // crear: queda disponible en el Panel de inmediato
     dlg.close(); pintar();
+  });
+
+  // ---- Acciones por tarjeta
+  lista.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = Number(b.closest('.card').dataset.id);
+    if (b.dataset.act === 'editar') abrirForm(RutasStore.obtener(id));
   });
 
   pintar();
