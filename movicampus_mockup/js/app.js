@@ -2,7 +2,7 @@
 // filtro por transporte (HU-03) y rutas favoritas (HU-06). Los datos vienen de data/datos.js
 // y los favoritos persisten en localStorage del navegador.
 (() => {
-  const { rutas, origenes, destino, actualizado } = window.DATOS;
+  const { origenes, destino, actualizado } = window.DATOS;   // las rutas vienen del almacén (js/rutas-store.js)
   const $ = id => document.getElementById(id);
   const list = $('route-list'), emptyMsg = $('empty-msg'), msg = $('search-msg');
   const KEY = 'movicampus.favoritas';
@@ -47,14 +47,14 @@
   }
 
   function pintar() {
-    const vis = rutas.filter(r =>
+    const vis = RutasStore.activas().filter(r =>
       (state.filtro === 'todos' || r.tipo.includes(state.filtro)) &&
       coincideOrigen(r) && coincideDestino() && (!state.soloFavoritas || favs.has(r.id)));
     list.replaceChildren(...vis.map(tarjeta));
     emptyMsg.hidden = vis.length > 0;
     emptyMsg.textContent = state.soloFavoritas ? 'Aún no has guardado rutas.' :
       (state.origen ? `No hay rutas desde “${state.origen}”. Prueba con otro origen o barrio.` : 'No hay rutas para este filtro.');
-    $('saved-count').textContent = favs.size;
+    $('saved-count').textContent = RutasStore.todas().filter(r => favs.has(r.id)).length;
     $('count-msg').textContent = `${vis.length} ${vis.length === 1 ? 'ruta' : 'rutas'} · Horarios actualizados el ${actualizado}`;
     $('fav-toggle').setAttribute('aria-pressed', state.soloFavoritas);
     $('fav-toggle').textContent = state.soloFavoritas ? 'Ver todas las rutas' : 'Ver mis rutas guardadas';
@@ -95,5 +95,6 @@
   $('lista-destinos').replaceChildren(Object.assign(document.createElement('option'), { value: destino }));
 
   pintar();
+  addEventListener('hashchange', pintar);   // al volver al Panel se reflejan los cambios hechos en Gestión
   setInterval(pintar, 60000); // refresca las próximas salidas cada minuto
 })();
