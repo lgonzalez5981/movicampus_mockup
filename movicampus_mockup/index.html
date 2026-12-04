@@ -128,29 +128,17 @@
       <p class="lead lead--tight">Administra rutas, paradas y novedades</p>
 
       <div class="stats">
-        <div class="stat"><strong>12</strong><span>Rutas</span></div>
-        <div class="stat"><strong>48</strong><span>Paradas</span></div>
+        <div class="stat"><strong id="g-rutas">0</strong><span>Rutas</span></div>
+        <div class="stat"><strong id="g-paradas">0</strong><span>Paradas</span></div>
         <div class="stat"><strong>3</strong><span>Novedades</span></div>
       </div>
 
-      <button class="btn btn--teal" type="button" data-dialog="Nueva ruta" data-field="Nombre de la ruta">+ Nueva ruta</button>
+      <button class="btn btn--teal" type="button" id="btn-nueva">+ Nueva ruta</button>
 
       <div>
-        <h2 class="section-title">Rutas activas</h2>
-        <ul class="cards">
-          <li class="card card--manage">
-            <div class="card__top"><span>Ruta 1: Metro + bus</span><span class="muted">42 min</span></div>
-            <div class="card__bottom"><span class="status status--ok">Activa</span><span class="actions"><button class="icon-btn" aria-label="Editar Ruta 1"><svg class="ic ic--navy"><use href="#i-edit"/></svg></button><button class="icon-btn" aria-label="Eliminar Ruta 1"><svg class="ic ic--red"><use href="#i-trash"/></svg></button></span></div>
-          </li>
-          <li class="card card--manage">
-            <div class="card__top"><span>Ruta 2: Bus directo</span><span class="muted">28 min</span></div>
-            <div class="card__bottom"><span class="status status--ok">Activa</span><span class="actions"><button class="icon-btn" aria-label="Editar Ruta 2"><svg class="ic ic--navy"><use href="#i-edit"/></svg></button><button class="icon-btn" aria-label="Eliminar Ruta 2"><svg class="ic ic--red"><use href="#i-trash"/></svg></button></span></div>
-          </li>
-          <li class="card card--manage">
-            <div class="card__top"><span>Ruta 3: Metro + Tranvía</span><span class="muted">42 min</span></div>
-            <div class="card__bottom"><span class="status status--warn">Suspendida</span><span class="actions"><button class="icon-btn" aria-label="Editar Ruta 3"><svg class="ic ic--navy"><use href="#i-edit"/></svg></button><button class="icon-btn" aria-label="Eliminar Ruta 3"><svg class="ic ic--red"><use href="#i-trash"/></svg></button></span></div>
-          </li>
-        </ul>
+        <h2 class="section-title">Rutas</h2>
+        <ul class="cards" id="gestion-list" aria-live="polite"></ul>
+        <p class="hint" id="gestion-vacio" hidden>No hay rutas. Crea la primera con “+ Nueva ruta”.</p>
       </div>
       <a class="btn btn--outline" href="#reportes">Ver Reportes</a>
     </div>
@@ -228,6 +216,36 @@
   </div>
 </dialog>
 
+<dialog id="dlg-ruta" aria-labelledby="ruta-titulo">
+  <form class="stack" id="form-ruta" novalidate>
+    <h2 id="ruta-titulo">Nueva ruta</h2>
+    <input class="input" id="rt-nombre" type="text" placeholder="Nombre de la ruta" aria-label="Nombre de la ruta">
+    <div class="row">
+      <input class="input" id="rt-min" type="number" min="1" max="240" placeholder="Minutos" aria-label="Duración en minutos">
+      <select class="input" id="rt-costo" aria-label="Costo">
+        <option value="bajo">Costo bajo</option><option value="medio" selected>Costo medio</option>
+        <option value="alto">Costo alto</option><option value="sin costo">Sin costo</option>
+      </select>
+    </div>
+    <fieldset class="roles">
+      <legend>Transporte</legend>
+      <div class="row">
+        <label class="check"><input type="checkbox" name="rt-tipo" value="bus"><span>Bus</span></label>
+        <label class="check"><input type="checkbox" name="rt-tipo" value="metro"><span>Metro</span></label>
+        <label class="check"><input type="checkbox" name="rt-tipo" value="bici"><span>Bicicleta</span></label>
+      </div>
+    </fieldset>
+    <input class="input" id="rt-origenes" type="text" placeholder="Orígenes (separados por coma)" aria-label="Orígenes">
+    <input class="input" id="rt-paradas" type="text" placeholder="Paradas en orden (separadas por coma)" aria-label="Paradas">
+    <input class="input" id="rt-horarios" type="text" placeholder="Horarios, ej.: 06:30, 07:00, 07:30" aria-label="Horarios de salida">
+    <p class="form-error" id="ruta-error" role="alert" hidden></p>
+    <div class="row row--end">
+      <button class="btn btn--outline btn--sm" type="button" id="ruta-cancelar">Cancelar</button>
+      <button class="btn btn--primary btn--sm" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="dlg" aria-labelledby="dlg-title">
   <form method="dialog" class="stack">
     <h2 id="dlg-title">Nueva ruta</h2>
@@ -245,5 +263,6 @@
 <script src="js/auth.js"></script>
 <script src="script.js"></script>
 <script src="js/app.js"></script>
+<script src="js/gestion.js"></script>
 </body>
 </html>

@@ -170,3 +170,13 @@ dialog::backdrop{background:rgba(31,58,95,.5)}
 .form-error{margin:0;padding:10px 12px;border-radius:var(--radius-sm);background:#FDECEC;color:var(--red);font-size:14px;font-weight:600}
 dialog .hint{margin:0}
 [hidden]{display:none!important}
+
+/* Gestión de rutas */
+.status{border:0;font-family:inherit}
+button.status{cursor:pointer}
+.card--manage .card__top strong{color:var(--navy)}
+.card--manage.is-off{opacity:.75}
+#form-ruta{max-height:80vh;overflow:auto}
+#form-ruta .row{gap:12px}
+#form-ruta select.input{flex:1}
+#form-ruta input[type=number]{flex:1}
